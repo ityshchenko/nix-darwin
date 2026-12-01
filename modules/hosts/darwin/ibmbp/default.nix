@@ -12,6 +12,12 @@
       home
       homebrew
       ibmbp
+      # Profiles for this personal laptop: package groups for user tihon.
+      profile-common
+      profile-entertainment
+      profile-cad
+      profile-python
+      profile-homelab
     ];
   };
 }

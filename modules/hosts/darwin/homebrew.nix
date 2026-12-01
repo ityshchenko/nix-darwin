@@ -34,7 +34,9 @@
 
         onActivation = {
           autoUpdate = false;
-          cleanup = "zap"; # Uninstalls packages not defined here
+          # Uninstalls packages not defined here. "uninstall" (not "zap") keeps user data
+          # such as Steam libraries and Rancher VMs when a cask is removed from this list.
+          cleanup = "uninstall";
           upgrade = true;
         };
 
@@ -57,22 +59,7 @@
           "nohajc/anylinuxfs/anylinuxfs"
         ];
 
-        casks = [
-          "raspberry-pi-imager"
-          "autodesk-fusion"
-          "qflipper"
-          { name = "battle-net"; greedy = true; }
-          { name = "rustdesk"; greedy = true; }
-          { name = "steam"; greedy = true; }
-          { name = "freecad"; greedy = true; }
-          { name = "orcaslicer"; greedy = true; }
-          { name = "firefox"; greedy = true; }
-          "jetbrains-toolbox"
-          { name = "keepassxc"; greedy = true; }
-          { name = "rancher"; greedy = true; }
-          "keepingyouawake"
-          { name = "openlogi"; greedy = true; }
-        ];
+        # Casks are declared per profile in modules/profiles/ and merged here.
       };
     };
 }
