@@ -8,10 +8,14 @@ flake-parts + import-tree, every file under `modules/` is a flake-parts module.
 flake.nix                         inputs; imports ./modules via import-tree
 modules/general/                  nix, nixpkgs, state version, sops, flake-parts option
 modules/hosts/options.nix         `host` option (name, user, system)
-modules/hosts/darwin/ibmbp/       darwinSystem "Ivans-MacBook-Pro", defaults, TouchID sudo
-modules/hosts/darwin/packages.nix systemPackages
-modules/hosts/darwin/homebrew.nix nix-homebrew taps, casks, brews, masApps
+modules/hosts/darwin/ibmbp/       darwinSystem "Ivans-MacBook-Pro", defaults, TouchID sudo, profile list
+modules/hosts/darwin/packages.nix systemPackages (system-wide tools only)
+modules/hosts/darwin/home.nix     home-manager wiring (per-user packages come from profiles)
+modules/hosts/darwin/homebrew.nix nix-homebrew taps, brews, masApps, cleanup policy
+modules/profiles/                 package groups: common, entertainment, cad, python, homelab
 modules/shells.nix                devShell with sops + age plugins
+scripts/check-secrets.sh          fails if anything but sops-encrypted secrets is tracked
+.github/workflows/                secrets-check (CI) and update-flake (weekly lock PR)
 secrets.yaml                      sops-encrypted secrets (only data is encrypted)
 .sops.yaml                        age recipients
 ```
@@ -62,6 +66,92 @@ sudo darwin-rebuild switch --flake .#Ivans-MacBook-Pro
 ```
 
 Flakes only see git-tracked files: `git add` new files before building.
+
+## Profiles (package groups)
+
+Packages for the user live in profiles under `modules/profiles/`. Each profile is a
+darwin module that adds to `home-manager.users.<user>.home.packages` and/or
+`homebrew.casks`. List values merge, so profiles can be combined freely.
+
+| Profile | Contents |
+| --- | --- |
+| `profile-common` | browsers, password manager, comms, GitHub CLI, sops/age tooling |
+| `profile-entertainment` | media players, yt-dlp, ffmpeg; Steam, Battle.net casks |
+| `profile-cad` | OrcaSlicer, FreeCAD, Autodesk Fusion casks |
+| `profile-python` | uv (pinned to installed interpreters), Python 3.12–3.15, PlatformIO, cloc |
+| `profile-homelab` | kubectl, krew, opentofu, Freelens, WinBox, nmap, hardware tools; Rancher Desktop, RustDesk casks |
+
+The host chooses its profiles in `modules/hosts/darwin/ibmbp/default.nix`
+(the `modules` list). To add a profile: create the file, `git add` it, add its
+name to that list, then build.
+
+System-wide tools (`git`, `openssh`, `vim`, `curlFull`, `python3`) stay in
+`modules/hosts/darwin/packages.nix`, because the system or root uses them.
+
+Some apps have no nixpkgs build on aarch64-darwin, so they stay casks:
+RustDesk and FreeCAD in nixpkgs do not support this platform, and JetBrains
+Toolbox' nixpkgs download returns 404. Also, nixpkgs' `rancher` is the Rancher
+Server CLI, not Rancher Desktop, so that app is a cask.
+
+`homebrew.onActivation.cleanup = "uninstall"` removes any cask not declared
+in a profile on switch. Keep `uninstall` rather than `zap`: `zap` also deletes
+user data such as Steam libraries and Rancher VMs. Move a cask into a profile
+before removing it from the list, so the app is not lost.
+
+## Updating
+
+Nothing updates on its own. Each package moves only when `flake.lock` changes,
+and that happens in one of three ways.
+
+### Weekly automatic PR
+
+`.github/workflows/update-flake.yml` runs every Monday at 05:00 UTC and opens a
+PR titled "flake.lock: weekly update" with the new lock file. You can also run it
+from the Actions tab with "Run workflow".
+
+Before merging:
+
+1. Check the diff of `flake.lock` (or the PR description, which lists the changed inputs).
+2. The `secrets-check` CI workflow does not run on this PR, because PRs opened by
+   the default `GITHUB_TOKEN` do not trigger other workflows. Run it locally on
+   the branch: `bash scripts/check-secrets.sh`.
+3. Build and switch (below) on the Mac.
+
+The repo must allow Actions to open PRs: Settings → Actions → General →
+"Allow GitHub Actions to create and approve pull requests".
+
+### Manual update, with a version diff
+
+```bash
+cd ~/.config/nix-darwin
+nix flake update                                        # all inputs
+darwin-rebuild build --flake .#Ivans-MacBook-Pro
+nix store diff-closures /run/current-system ./result    # what changes, package by package
+sudo darwin-rebuild switch --flake .#Ivans-MacBook-Pro
+```
+
+To update one input only, pass its name: `nix flake update nixpkgs`,
+`nix flake update home-manager`.
+
+### Homebrew casks
+
+Taps are pinned as flake inputs (`homebrew-core`, `homebrew-cask`, with
+`mutableTaps = false`). `upgrade = true` only upgrades to versions in those
+pinned taps. To get newer cask versions:
+
+```bash
+nix flake update homebrew-cask homebrew-core
+```
+
+Casks marked `greedy = true` can also update themselves outside of Nix.
+
+### What Nix does not update
+
+- **macOS itself:** use System Settings or `softwareupdate`.
+- **Mac App Store apps** (`masApps`): updated through the App Store.
+- **Python interpreters:** versions follow the nixpkgs release branch
+  (`nixpkgs-26.05-darwin`). Moving to a newer branch is a deliberate change to the
+  `nixpkgs.url` input, not part of a routine update.
 
 ## Secrets (sops + age)
 
