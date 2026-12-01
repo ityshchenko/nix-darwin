@@ -81,11 +81,16 @@ never stored in the repo.
 ### One-time host key setup
 
 ```bash
-sudo mkdir -p /var/lib/sops-nix
-sudo age-keygen -o /var/lib/sops-nix/key.txt
-sudo chmod 0600 /var/lib/sops-nix/key.txt
-sudo age-keygen -y /var/lib/sops-nix/key.txt    # prints the public recipient
+nix shell "github:NixOS/nixpkgs/nixpkgs-26.05-darwin#age" -c bash -c '
+  sudo mkdir -p /var/lib/sops-nix
+  sudo "$(command -v age-keygen)" -o /var/lib/sops-nix/key.txt
+  sudo chmod 0600 /var/lib/sops-nix/key.txt
+  sudo "$(command -v age-keygen)" -y /var/lib/sops-nix/key.txt   # prints the public recipient
+'
 ```
+
+`age` is not on PATH until the first successful switch, so `nix shell` supplies it.
+`sudo` resets PATH, so the command path is resolved before `sudo` runs.
 
 Add the public `age1…` key to `.sops.yaml`, then re-encrypt:
 

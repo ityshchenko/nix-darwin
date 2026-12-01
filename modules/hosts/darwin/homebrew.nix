@@ -40,7 +40,7 @@
 
         global = {
           brewfile = true;
-          autoUpdate = false;
+          autoUpdate = true;
         };
 
         masApps = {
