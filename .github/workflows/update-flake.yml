@@ -1,0 +1,24 @@
+name: update-flake
+
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Update flake.lock and open a PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@v23
+      # Runs `nix flake update` and opens (or refreshes) a PR titled "flake.lock: Update".
+      - uses: DeterminateSystems/update-flake-lock@v29
+        with:
+          pr-title: "flake.lock: weekly update"
+          pr-labels: dependencies
+          commit-msg: "flake.lock: weekly update"
