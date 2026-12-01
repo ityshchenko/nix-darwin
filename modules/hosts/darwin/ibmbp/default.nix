@@ -9,6 +9,7 @@
       base
       sops
       packages
+      home
       homebrew
       ibmbp
     ];
