@@ -1,0 +1,10 @@
+# Same recipient scheme as ityshchenko/homelab (see its docs/SECRETS.md).
+# Any ONE private key can decrypt:
+#   1. Secure Enclave - Touch ID (age-plugin-se)
+#   2. YubiKey        - (age-plugin-yubikey)
+#   3. Host key       - /var/lib/sops-nix/key.txt, used at darwin-rebuild activation
+creation_rules:
+  - path_regex: secrets\.yaml$
+    age: >-
+      age1se1q26vq8pfnuj0c9ux868824waagv7rwxzdfaph7gt9d0yjaffjxyq6ktl0rm,
+      age1yubikey1qgmecctm7ymancl0urhkyvkylccjlnnllzgnzsgp6xpvlwszxvsy2ksghay

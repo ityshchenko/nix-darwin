@@ -1,0 +1,45 @@
+{
+  flake.modules.darwin.packages =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = [
+        pkgs.vim
+        pkgs.git
+        pkgs.github-cli
+        pkgs.sops
+        pkgs.age
+        pkgs.age-plugin-se
+        pkgs.age-plugin-yubikey
+        pkgs.python3
+        pkgs.python314
+        pkgs.curlFull
+        pkgs.yq-go
+        pkgs.proxmark3
+        pkgs.platformio
+        pkgs.openssh
+        pkgs.kubectl
+        pkgs.krew
+        pkgs.ffmpeg-headless
+        pkgs.uv
+        pkgs.vscode
+        pkgs.picocom
+        pkgs.winbox
+        pkgs.signal-desktop
+        pkgs.keka
+        pkgs.yubikey-manager
+        pkgs.mas
+        pkgs.freelens-bin
+        pkgs.cloc
+        pkgs.pwgen
+        pkgs.nmap
+        pkgs.opentofu
+        pkgs.teams
+        pkgs.iina
+        pkgs.yt-dlp
+        pkgs.inetutils
+        pkgs.google-chrome
+        pkgs.claude-code
+        pkgs.vlc-bin-universal
+      ];
+    };
+}
