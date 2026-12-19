@@ -7,6 +7,8 @@
       imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
 
       nix-homebrew = {
+        enable = true;
+
         # User who owns the Homebrew prefix
         user = config.host.user.name;
 
