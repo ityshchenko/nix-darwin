@@ -74,6 +74,17 @@
         NSGlobalDomain = {
           # This bypasses the strict option check and writes directly to global defaults
           NSAllowContinuousSpellChecking = false;
+          # Inline text completion / predictions and smart substitutions
+          NSAutomaticTextCompletionEnabled = false;
+          NSAutomaticInlinePredictionEnabled = false;
+          NSAutomaticQuoteSubstitutionEnabled = false;
+          NSAutomaticDashSubstitutionEnabled = false;
+          # WebKit-based apps (Safari, Mail, etc.)
+          WebAutomaticSpellingCorrectionEnabled = false;
+          WebContinuousSpellCheckingEnabled = false;
+          WebAutomaticTextReplacementEnabled = false;
+          WebAutomaticQuoteSubstitutionEnabled = false;
+          WebAutomaticDashSubstitutionEnabled = false;
         };
 
         # Keep your universal control configurations alongside it

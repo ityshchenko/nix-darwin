@@ -17,7 +17,7 @@
         # Install user packages into /etc/profiles/per-user/<user>, on PATH for that user.
         useUserPackages = true;
 
-        users.${user}.home.stateVersion = "26.05";
+        users.${user}.home.stateVersion = "26.11";
       };
     };
 }

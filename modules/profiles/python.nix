@@ -28,7 +28,6 @@
       home-manager.users.${config.host.user.name}.home.packages = [
         pkgs.uv
         pkgs.cloc
-        pkgs.platformio
       ]
       ++ map versionedBin interpreters;
 
